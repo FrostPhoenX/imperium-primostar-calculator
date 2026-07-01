@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sword x Staff · Primostar Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#0a0d14;--bg2:#0f1420;--bg3:#151b2b;--border:#1e2a40;
+    --accent:#c8973a;--accent2:#e8b84b;--text:#d4dbe8;--text-dim:#6b7a96;
+    --text-bright:#eef2fa;--green:#4caf82;--red:#e05555;--blue:#4a9edd;
+    --orange:#e09a35;--purple:#9b6dd6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh;}
+  .header{background:linear-gradient(180deg,#0d1220 0%,var(--bg) 100%);border-bottom:1px solid var(--border);padding:18px 24px 14px;text-align:center;position:relative;overflow:hidden;}
+  .header::before{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:300px;height:120px;background:radial-gradient(ellipse,rgba(200,151,58,0.12) 0%,transparent 70%);pointer-events:none;}
+  .header h1{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--accent2);letter-spacing:2px;text-shadow:0 0 20px rgba(200,151,58,0.4);}
+  .header p{color:var(--text-dim);font-size:11px;margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+  .container{max-width:1100px;margin:0 auto;padding:16px;}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px;}
+  .card-title{font-family:'Cinzel',serif;font-size:11px;font-weight:600;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .card-title::before{content:'';width:3px;height:14px;background:var(--accent);border-radius:2px;flex-shrink:0;}
+  .card-title .ppl{margin-left:4px;font-size:10px;color:var(--text-dim);font-family:'Inter',sans-serif;font-weight:400;letter-spacing:0;}
+  .card-title .pts{margin-left:auto;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;color:var(--accent2);letter-spacing:0;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .slot{text-align:center;}
+  .slot-label{font-size:10px;color:var(--text-dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px;}
+  input[type="number"]{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text-bright);font-family:'Inter',sans-serif;font-size:14px;font-weight:500;padding:7px 6px;outline:none;transition:border-color 0.15s;text-align:center;}
+  input[type="number"]:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(200,151,58,0.1);}
+  input[type="number"]::-webkit-inner-spin-button{opacity:0.3;}
+  input[readonly]{color:var(--text-dim);cursor:default;background:rgba(255,255,255,0.02);}
+  input.locked{color:var(--text-dim);cursor:not-allowed;background:rgba(255,255,255,0.02);border-style:dashed;}
+  .divider{height:1px;background:var(--border);margin:12px 0;}
+  .start-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+  .start-row label{font-size:11px;color:var(--text-dim);white-space:nowrap;}
+  .start-row input{max-width:80px;}
+  /* Top bar */
+  .top-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+  .top-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;}
+  .top-card-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+  .top-card-val{font-family:'Cinzel',serif;font-size:28px;font-weight:700;color:var(--accent2);line-height:1;margin-bottom:2px;}
+  .top-card-sub{font-size:11px;color:var(--text-dim);}
+  .prog-row{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:16px;text-align:center;}
+  .prog-rating-val{font-family:'Cinzel',serif;font-size:32px;font-weight:700;color:var(--blue);display:inline-block;}
+  .prog-rating-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .progress-header{display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px;color:var(--text-dim);}
+  .progress-bar-bg{background:var(--bg3);border-radius:4px;height:8px;overflow:hidden;border:1px solid var(--border);}
+  .progress-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 100%);transition:width 0.4s ease;box-shadow:0 0 8px rgba(200,151,58,0.4);}
+  .free-check{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-dim);cursor:pointer;margin-top:8px;justify-content:center;}
+  .free-check input{width:auto;margin:0;}
+  /* Status banner */
+  .status-banner{border-radius:6px;padding:10px 16px;font-size:13px;font-weight:500;text-align:center;margin-bottom:14px;border:1px solid;}
+  .on-track{background:rgba(76,175,130,0.08);border-color:var(--green);color:var(--green);}
+  .warning{background:rgba(224,154,53,0.08);border-color:var(--orange);color:var(--orange);}
+  .danger{background:rgba(224,85,85,0.08);border-color:var(--red);color:var(--red);}
+  /* Stat boxes */
+  .results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  .stat-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 8px;text-align:center;}
+  .stat-box.highlight{border-color:var(--accent);background:linear-gradient(135deg,var(--bg3) 0%,rgba(200,151,58,0.06) 100%);}
+  .stat-box.good{border-color:var(--green);background:rgba(76,175,130,0.05);}
+  .stat-box.bad{border-color:var(--red);background:rgba(224,85,85,0.05);}
+  .stat-value{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--accent2);line-height:1;margin-bottom:3px;}
+  .stat-value.green{color:var(--green);}
+  .stat-value.red{color:var(--red);}
+  .stat-value.blue{color:var(--blue);}
+  .stat-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.7px;}
+  /* Tab system */
+  .tab-bar{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+  .tab-btn{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:6px 12px;font-size:12px;color:var(--text-dim);cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif;white-space:nowrap;}
+  .tab-btn:hover{border-color:var(--accent);color:var(--text);}
+  .tab-btn.active{background:rgba(200,151,58,0.1);border-color:var(--accent);color:var(--accent2);font-weight:600;}
+  .tab-btn[data-el="light"].active{background:rgba(232,184,75,0.12);border-color:var(--accent2);color:var(--accent2);}
+  .tab-btn[data-el="dark"].active{background:rgba(155,109,214,0.12);border-color:var(--purple);color:var(--purple);}
+  .tab-btn[data-el="wind"].active{background:rgba(76,175,130,0.1);border-color:var(--green);color:var(--green);}
+  .tab-btn[data-el="water"].active{background:rgba(74,158,221,0.12);border-color:var(--blue);color:var(--blue);}
+  .tab-btn[data-el="fire"].active{background:rgba(224,85,85,0.12);border-color:var(--red);color:var(--red);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+  .relic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .relic-slot{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 8px;text-align:center;}
+  .relic-slot-label{font-size:10px;color:var(--accent);margin-bottom:8px;font-weight:600;letter-spacing:0.5px;}
+  .relic-pts{font-size:10px;color:var(--text-dim);margin-top:5px;}
+  .relic-pts span{color:var(--green);font-weight:600;}
+  /* Economy tabs */
+  .eco-tab-btn{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:7px 14px;font-size:12px;color:var(--text-dim);cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;}
+  .eco-tab-btn:hover{border-color:var(--accent);}
+  .eco-tab-btn.active{font-weight:600;}
+  .eco-tab-btn[data-res="ore"].active{background:rgba(224,154,53,0.1);border-color:var(--orange);color:var(--orange);}
+  .eco-tab-btn[data-res="be"].active{background:rgba(74,158,221,0.1);border-color:var(--blue);color:var(--blue);}
+  .eco-tab-btn[data-res="rolla"].active{background:rgba(155,109,214,0.1);border-color:var(--purple);color:var(--purple);}
+  .eco-tab-btn[data-res="sand"].active{background:rgba(76,175,130,0.1);border-color:var(--green);color:var(--green);}
+  .eco-tab-btn[data-res="petfood"].active{background:rgba(224,85,85,0.1);border-color:var(--red);color:var(--red);}
+  .total-box{background:var(--bg3);border:1px solid var(--accent);border-radius:6px;padding:12px;text-align:center;margin-top:12px;}
+  .total-box-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;}
+  .total-box-val{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--accent2);}
+  .total-box-val.orange{color:var(--orange);}
+  .total-box-val.blue{color:var(--blue);}
+  .total-box-val.purple{color:var(--purple);}
+  .total-box-val.green{color:var(--green);}
+  .total-box-val.red{color:var(--red);}
+  /* Breakdown table */
+  .breakdown-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .breakdown-table tr{border-bottom:1px solid var(--border);}
+  .breakdown-table tr:last-child{border-bottom:none;}
+  .breakdown-table td{padding:7px 6px;}
+  .breakdown-table td:first-child{color:var(--text-dim);}
+  .breakdown-table td:nth-child(2){text-align:center;color:var(--text-dim);font-size:11px;}
+  .breakdown-table td:last-child{text-align:right;font-weight:600;color:var(--text-bright);}
+  .breakdown-table tr.total td{color:var(--accent2);font-weight:700;font-size:13px;border-top:1px solid var(--accent);padding-top:10px;}
+  /* Suggestion boxes */
+  .suggestion-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:10px;}
+  .suggestion-title{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+  .suggestion-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid rgba(30,42,64,0.5);}
+  .suggestion-row:last-child{border-bottom:none;}
+  .suggestion-row span:first-child{color:var(--text-dim);}
+  .suggestion-row span:last-child{font-weight:600;color:var(--text-bright);}
+  .suggestion-row span.up{color:var(--green);}
+  .suggestion-row span.same{color:var(--text-dim);}
+  /* Projected level badge */
+  .proj-badge{display:inline-block;background:rgba(76,175,130,0.1);border:1px solid var(--green);border-radius:4px;padding:3px 10px;font-size:12px;color:var(--green);font-weight:600;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>⚔ SWORD × STAFF</h1>
+  <p>Primordial Star Calculator</p>
+</div>
+
+<div class="container">
+
+  <!-- TOP BAR: Historical | Target | Season Time -->
+  <div class="top-bar">
+    <div class="top-card">
+      <div class="top-card-label">Historical Primostars</div>
+      <input type="number" id="historicalStars" value="0" min="0" style="font-size:24px;font-family:'Cinzel',serif;color:var(--blue);text-align:center;margin-bottom:4px;">
+      <div class="top-card-sub">Stars earned in previous seasons</div>
+    </div>
+    <div class="top-card">
+      <div class="top-card-label">Target Primostars (This Season)</div>
+      <input type="number" id="targetStars" value="0" min="0" style="font-size:24px;font-family:'Cinzel',serif;color:var(--accent2);text-align:center;margin-bottom:4px;">
+      <div class="top-card-sub" id="scoreNeededDisplay">Points required: 0</div>
+      <div class="top-card-sub" id="stillNeededDisplay" style="color:var(--orange);">Points still needed: 0</div>
+    </div>
+    <div class="top-card">
+      <div class="top-card-label">Season Time Remaining</div>
+      <div class="grid2" style="gap:8px;">
+        <div class="slot"><div class="slot-label">Days</div><input type="number" id="seasonDays" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Hours</div><input type="number" id="seasonHours" value="0" min="0" max="23"></div>
+      </div>
+      <div class="top-card-sub" id="totalHoursDisplay" style="margin-top:6px;">Total hours: 0</div>
+    </div>
+  </div>
+
+  <!-- PROGRESSION RATING + PROGRESS BAR -->
+  <div class="prog-row">
+    <div class="prog-rating-label">Progression Rating</div>
+    <div class="prog-rating-val" id="progRatingDisplay">0</div>
+    <div style="margin-top:10px;">
+      <div class="progress-header">
+        <span>Progress to target</span>
+        <span id="progressPctDisplay">0%</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- CHARACTER LEVEL -->
+  <div class="card">
+    <div class="card-title">Character Level <span class="ppl">· 100 pts/lv</span><span class="pts" id="charPtsDisplay">0 pts</span></div>
+    <div class="grid3" style="margin-bottom:12px;">
+      <div class="slot"><div class="slot-label">Start Level</div><input type="number" id="charStart" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Current Level</div><input type="number" id="charCurrent" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Current EXP in Level</div><input type="number" id="charCurrentExp" value="0" min="0"></div>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Level Projection</div>
+    <div class="grid4" style="margin-bottom:10px;">
+      <div class="slot"><div class="slot-label">EXP/hr (Bed)</div><input type="number" id="charExpHr" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Daily Free Accel (hrs)</div><input type="number" id="charFreeAccel" value="1" class="locked" readonly></div>
+      <div class="slot"><div class="slot-label">2hr Tokens Owned</div><input type="number" id="charTokens" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Projected Level</div><input type="number" id="charProjected" value="0" readonly style="color:var(--green);border-color:rgba(76,175,130,0.3);"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);">Daily free acceleration: 1×2hr/day locked. Each 2hr token adds 2hrs of bed EXP. Projected level uses remaining season hours.</div>
+  </div>
+
+  <!-- FANTOMONS -->
+  <div class="card">
+    <div class="card-title">Fantomon Resonance <span class="ppl">· 14 pts/lv</span><span class="pts" id="fantoPtsDisplay">0 pts</span></div>
+    <div class="start-row"><label>Start Level:</label><input type="number" id="fantoStart" value="0" min="0"></div>
+    <div class="grid4">
+      <div class="slot"><div class="slot-label">Main</div><input type="number" id="fanto1" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Sub 1</div><input type="number" id="fanto2" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Sub 2</div><input type="number" id="fanto3" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Sub 3</div><input type="number" id="fanto4" value="0" min="0"></div>
+    </div>
+  </div>
+
+  <!-- RELICS -->
+  <div class="card">
+    <div class="card-title">Relic Resonance <span class="ppl">· 57 pts/lv per relic</span><span class="pts" id="relicPtsDisplay">0 pts</span></div>
+    <div class="start-row">
+      <label>Global Start Level:</label>
+      <input type="number" id="relicGlobalStart" value="0" min="0">
+      <span style="font-size:11px;color:var(--text-dim);margin-left:4px;">Sets all relic start levels</span>
+    </div>
+    <div class="tab-bar" id="relicTabBar"></div>
+    <div id="relicTabsContainer"></div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="card">
+    <div class="card-title">Skills <span class="ppl">· 13 pts/lv</span><span class="pts" id="skillPtsDisplay">0 pts</span></div>
+    <div class="start-row"><label>Start Level:</label><input type="number" id="skillStart" value="0" min="0"></div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:11px;color:var(--accent);margin-bottom:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase;">Technique Skills</div>
+      <div class="grid4">
+        <div class="slot"><div class="slot-label">Technique 1</div><input type="number" id="tech1" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Technique 2</div><input type="number" id="tech2" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Technique 3</div><input type="number" id="tech3" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Technique 4</div><input type="number" id="tech4" value="0" min="0"></div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:11px;color:var(--accent);margin-bottom:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase;">Charm Skills</div>
+      <div class="grid4">
+        <div class="slot"><div class="slot-label">Charm 1</div><input type="number" id="charm1" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Charm 2</div><input type="number" id="charm2" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Charm 3</div><input type="number" id="charm3" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Charm 4</div><input type="number" id="charm4" value="0" min="0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEAR -->
+  <div class="card">
+    <div class="card-title">Gear Levels <span class="ppl">· 38 pts/lv</span><span class="pts" id="gearPtsDisplay">0 pts</span></div>
+    <div class="start-row"><label>Gear Start Level:</label><input type="number" id="gearStart" value="0" min="0"></div>
+    <div class="grid5">
+      <div class="slot"><div class="slot-label">Weapon</div><input type="number" id="gear1" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Off-Hand</div><input type="number" id="gear2" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Helmet</div><input type="number" id="gear3" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Armor</div><input type="number" id="gear4" value="0" min="0"></div>
+      <div class="slot"><div class="slot-label">Boots</div><input type="number" id="gear5" value="0" min="0"></div>
+    </div>
+  </div>
+
+  <!-- ECONOMY -->
+  <div class="card">
+    <div class="card-title">Economy</div>
+    <div class="tab-bar" id="ecoTabBar">
+      <button class="eco-tab-btn active" data-res="ore" onclick="switchEcoTab('ore')">⛏️ Raw Ore</button>
+      <button class="eco-tab-btn" data-res="be" onclick="switchEcoTab('be')">💧 Battle Essence</button>
+      <button class="eco-tab-btn" data-res="rolla" onclick="switchEcoTab('rolla')">💰 Rolla</button>
+      <button class="eco-tab-btn" data-res="sand" onclick="switchEcoTab('sand')">⏳ Chrono Sand</button>
+      <button class="eco-tab-btn" data-res="petfood" onclick="switchEcoTab('petfood')">🐾 Pet Food</button>
+    </div>
+
+    <!-- ORE -->
+    <div class="tab-panel active" id="eco-ore">
+      <div class="grid4" style="margin-bottom:10px;">
+        <div class="slot"><div class="slot-label">Current Raw Ore</div><input type="number" id="ore_current" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Cart Raw Ore/hr</div><input type="number" id="ore_cart" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Raw Ore per Stamina Mine</div><input type="number" id="ore_stamina" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Stamina Allocated</div><input type="number" id="ore_stam_alloc" value="0" min="0"></div>
+      </div>
+      <div class="grid3">
+        <div class="slot"><div class="slot-label">Stamina Regen/hr <span style="color:var(--text-dim)">(locked: 5)</span></div><input type="number" value="5" class="locked" readonly></div>
+        <div class="slot"><div class="slot-label">Raw Ore per Iron Hammer</div><input type="number" id="ore_hammer" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Iron Hammers Owned</div><input type="number" id="ore_hammers" value="0" min="0"></div>
+      </div>
+      <div class="total-box"><div class="total-box-label">Total Raw Ore by Season End</div><div class="total-box-val orange" id="ore_total">0</div></div>
+    </div>
+
+    <!-- BATTLE ESSENCE -->
+    <div class="tab-panel" id="eco-be">
+      <div class="grid4" style="margin-bottom:10px;">
+        <div class="slot"><div class="slot-label">Current Battle Essence</div><input type="number" id="be_current" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Cart Battle Essence/hr</div><input type="number" id="be_cart" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Battle Essence per Stamina Kill</div><input type="number" id="be_stamina" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Stamina Allocated</div><input type="number" id="be_stam_alloc" value="0" min="0"></div>
+      </div>
+      <div class="grid3">
+        <div class="slot"><div class="slot-label">Stamina Regen/hr <span style="color:var(--text-dim)">(locked: 5)</span></div><input type="number" value="5" class="locked" readonly></div>
+        <div class="slot"><div class="slot-label">Battle Essence per Worn Glove</div><input type="number" id="be_glove" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Worn Gloves Owned</div><input type="number" id="be_gloves" value="0" min="0"></div>
+      </div>
+      <div class="total-box"><div class="total-box-label">Total Battle Essence by Season End</div><div class="total-box-val blue" id="be_total">0</div></div>
+    </div>
+
+    <!-- ROLLA -->
+    <div class="tab-panel" id="eco-rolla">
+      <div class="grid4" style="margin-bottom:10px;">
+        <div class="slot"><div class="slot-label">Current Rolla</div><input type="number" id="rolla_current" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Cart Rolla/hr</div><input type="number" id="rolla_cart" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Rolla per Stamina Mine</div><input type="number" id="rolla_stamina" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Stamina Allocated</div><input type="number" id="rolla_stam_alloc" value="0" min="0"></div>
+      </div>
+      <div class="grid3">
+        <div class="slot"><div class="slot-label">Stamina Regen/hr <span style="color:var(--text-dim)">(locked: 5)</span></div><input type="number" value="5" class="locked" readonly></div>
+        <div class="slot"><div class="slot-label">Rolla per Gold Pickaxe</div><input type="number" id="rolla_pickaxe" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Gold Pickaxes Owned</div><input type="number" id="rolla_pickaxes" value="0" min="0"></div>
+      </div>
+      <div class="total-box"><div class="total-box-label">Total Rolla by Season End</div><div class="total-box-val purple" id="rolla_total">0</div></div>
+    </div>
+
+    <!-- CHRONO SAND -->
+    <div class="tab-panel" id="eco-sand">
+      <div class="grid4" style="margin-bottom:10px;">
+        <div class="slot"><div class="slot-label">Current Chrono Sand</div><input type="number" id="sand_current" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Cart Chrono Sand/hr</div><input type="number" id="sand_cart" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Chrono Sand per Stamina Mine</div><input type="number" id="sand_stamina" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Stamina Allocated</div><input type="number" id="sand_stam_alloc" value="0" min="0"></div>
+      </div>
+      <div class="grid3" style="margin-bottom:10px;">
+        <div class="slot"><div class="slot-label">Stamina Regen/hr <span style="color:var(--text-dim)">(locked: 5)</span></div><input type="number" value="5" class="locked" readonly></div>
+        <div class="slot"><div class="slot-label">Chrono Sand per Shovel</div><input type="number" id="sand_shovel" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Shovels Owned</div><input type="number" id="sand_shovels" value="0" min="0"></div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:11px;color:var(--accent);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Current Holdings</div>
+      <div class="grid3" style="margin-bottom:10px;">
+        <div class="slot"><div class="slot-label">Chrono Sand Owned</div><input type="number" id="sand_owned" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Rare Chrono Sand Owned</div><input type="number" id="sand_rare_owned" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Epic Chrono Sand Owned</div><input type="number" id="sand_epic_owned" value="0" min="0"></div>
+      </div>
+      <div class="grid3">
+        <div class="total-box"><div class="total-box-label">Total Chrono Sand</div><div class="total-box-val green" id="sand_total">0</div></div>
+        <div class="total-box"><div class="total-box-label">Rare Chrono Sand (÷5)</div><div class="total-box-val" style="color:#a8d8a8;" id="sand_rare_total">0</div></div>
+        <div class="total-box"><div class="total-box-label">Epic Chrono Sand (÷25)</div><div class="total-box-val" style="color:#ffd700;" id="sand_epic_total">0</div></div>
+      </div>
+    </div>
+
+    <!-- PET FOOD -->
+    <div class="tab-panel" id="eco-petfood">
+      <div class="grid2" style="margin-bottom:10px;">
+        <div class="slot"><div class="slot-label">Current Pet Food</div><input type="number" id="pf_current" value="0" min="0"></div>
+        <div class="slot"><div class="slot-label">Cart Pet Food/hr</div><input type="number" id="pf_cart" value="0" min="0"></div>
+      </div>
+      <div class="total-box"><div class="total-box-label">Total Pet Food by Season End</div><div class="total-box-val red" id="pf_total">0</div></div>
+    </div>
+  </div>
+
+  <!-- PROJECTION -->
+  <div class="card">
+    <div class="card-title">Projection</div>
+    <div id="resultsContent"><p style="color:var(--text-dim);text-align:center;padding:20px;">Enter your stats above to see your projection.</p></div>
+  </div>
+
+  <!-- SUGGESTED PATH TO TARGET -->
+  <div class="card">
+    <div class="card-title">Suggested Path to Target</div>
+    <div id="suggestionsContent"><p style="color:var(--text-dim);text-align:center;padding:20px;">Fill in your stats and target to see suggestions.</p></div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const val = id => { const el = $(id); return el ? (parseFloat(el.value) || 0) : 0; };
+
+const CHAR_PPL=100, SKILL_PPL=13, FANTO_PPL=14, RELIC_PPL=57, GEAR_PPL=38;
+const AFFINITIES=['light','dark','wind','water','fire'];
+const GEAR_NAMES=['Weapon','Off-Hand','Helmet','Armor','Boots'];
+const GEAR_IDS=['gear1','gear2','gear3','gear4','gear5'];
+const SKILL_IDS=['tech1','tech2','tech3','tech4','charm1','charm2','charm3','charm4'];
+const STAM_PER_ACTION=5;
+
+// Level cost: level 100->101 costs 730000, each subsequent level +50000
+function levelCost(fromLevel) {
+  return 730000 + (fromLevel - 100) * 50000;
+}
+
+function calcProjectedLevel(currentLevel, currentExp, expPerHour, totalHours) {
+  if (expPerHour <= 0 || totalHours <= 0) return currentLevel;
+  let exp = currentExp;
+  let lvl = currentLevel;
+  let hoursLeft = totalHours;
+  // Convert hours to exp
+  let totalExpGain = expPerHour * hoursLeft;
+  exp += totalExpGain;
+  // Level up loop
+  while (true) {
+    const cost = levelCost(lvl);
+    if (exp >= cost) { exp -= cost; lvl++; }
+    else break;
+    if (lvl > 500) break; // safety cap
+  }
+  return lvl;
+}
+
+// Economy calc helper
+function calcEcoTotal(currentVal, cartRate, staminaPerKill, stamAllocated, toolYield, toolsOwned, hoursLeft) {
+  const cartTotal = cartRate * hoursLeft;
+  const stamActions = Math.floor(stamAllocated / STAM_PER_ACTION);
+  const stamTotal = stamActions * staminaPerKill;
+  const toolTotal = toolYield * toolsOwned;
+  return currentVal + cartTotal + stamTotal + toolTotal;
+}
+
+// BUILD RELIC TABS
+function buildRelicTabs() {
+  const bar = $('relicTabBar');
+  const container = $('relicTabsContainer');
+  const elData = [
+    {id:'light',icon:'☀️',label:'Light',color:'var(--accent2)'},
+    {id:'dark',icon:'🌑',label:'Dark',color:'var(--purple)'},
+    {id:'wind',icon:'💨',label:'Wind',color:'var(--green)'},
+    {id:'water',icon:'💧',label:'Water',color:'var(--blue)'},
+    {id:'fire',icon:'🔥',label:'Fire',color:'var(--red)'}
+  ];
+  bar.innerHTML = '';
+  container.innerHTML = '';
+  elData.forEach((el,ei) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (ei===0?' active':'');
+    btn.setAttribute('data-el', el.id);
+    btn.innerHTML = `${el.icon} ${el.label}`;
+    btn.style.color = el.color;
+    btn.onclick = () => switchRelicTab(el.id);
+    bar.appendChild(btn);
+
+    let panelHTML = `<div class="tab-panel ${ei===0?'active':''}" id="tab-${el.id}"><div class="relic-grid">`;
+    [1,2,3,4].forEach(r => {
+      panelHTML += `
+        <div class="relic-slot">
+          <div class="relic-slot-label">Relic ${r}</div>
+          <div class="slot-label">Start</div>
+          <input type="number" id="relic_${el.id}_start_${r}" value="0" min="0" style="margin-bottom:6px;">
+          <div class="slot-label">Current</div>
+          <input type="number" id="relic_${el.id}_cur_${r}" value="0" min="0">
+          <div class="relic-pts">+<span id="relic_${el.id}_pts_${r}">0</span> pts</div>
+        </div>`;
+    });
+    panelHTML += `</div></div>`;
+    container.insertAdjacentHTML('beforeend', panelHTML);
+  });
+
+  // Attach listeners to relic inputs
+  AFFINITIES.forEach(el => {
+    [1,2,3,4].forEach(r => {
+      $(`relic_${el}_start_${r}`).addEventListener('input', calculate);
+      $(`relic_${el}_cur_${r}`).addEventListener('input', calculate);
+      $(`relic_${el}_start_${r}`).addEventListener('focus', function() { this.select(); });
+      $(`relic_${el}_cur_${r}`).addEventListener('focus', function() { this.select(); });
+    });
+  });
+}
+
+function switchRelicTab(el) {
+  AFFINITIES.forEach(a => {
+    const panel = $('tab-'+a);
+    if (panel) panel.classList.toggle('active', a===el);
+  });
+  document.querySelectorAll('.tab-btn[data-el]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-el')===el);
+  });
+}
+
+function switchEcoTab(res) {
+  ['ore','be','rolla','sand','petfood'].forEach(r => {
+    const panel = $('eco-'+r);
+    if (panel) panel.classList.toggle('active', r===res);
+  });
+  document.querySelectorAll('.eco-tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-res')===res);
+  });
+  calculateEconomy();
+}
+
+// SYNC START → CURRENT
+$('charStart').addEventListener('input', function() { $('charCurrent').value = this.value; calculate(); });
+$('fantoStart').addEventListener('input', function() { const v=this.value; ['fanto1','fanto2','fanto3','fanto4'].forEach(id=>$(id).value=v); calculate(); });
+$('skillStart').addEventListener('input', function() { const v=this.value; SKILL_IDS.forEach(id=>$(id).value=v); calculate(); });
+$('gearStart').addEventListener('input', function() { const v=this.value; GEAR_IDS.forEach(id=>$(id).value=v); calculate(); });
+$('relicGlobalStart').addEventListener('input', function() {
+  const v=this.value;
+  AFFINITIES.forEach(el=>[1,2,3,4].forEach(r=>{ $(`relic_${el}_start_${r}`).value=v; $(`relic_${el}_cur_${r}`).value=v; }));
+  calculate();
+});
+
+// All inputs
+document.querySelectorAll('input').forEach(el => {
+  if (!el.readOnly && !el.classList.contains('locked')) el.addEventListener('input', calculate);
+});
+
+function calculateEconomy() {
+  const hoursLeft = val('seasonDays')*24 + val('seasonHours');
+
+  // ORE
+  const oreTotal = calcEcoTotal(val('ore_current'), val('ore_cart'), val('ore_stamina'), val('ore_stam_alloc'), val('ore_hammer'), val('ore_hammers'), hoursLeft);
+  $('ore_total').textContent = Math.floor(oreTotal).toLocaleString();
+
+  // BE
+  const beTotal = calcEcoTotal(val('be_current'), val('be_cart'), val('be_stamina'), val('be_stam_alloc'), val('be_glove'), val('be_gloves'), hoursLeft);
+  $('be_total').textContent = Math.floor(beTotal).toLocaleString();
+
+  // ROLLA
+  const rollaTotal = calcEcoTotal(val('rolla_current'), val('rolla_cart'), val('rolla_stamina'), val('rolla_stam_alloc'), val('rolla_pickaxe'), val('rolla_pickaxes'), hoursLeft);
+  $('rolla_total').textContent = Math.floor(rollaTotal).toLocaleString();
+
+  // SAND
+  const sandEarned = calcEcoTotal(val('sand_current'), val('sand_cart'), val('sand_stamina'), val('sand_stam_alloc'), val('sand_shovel'), val('sand_shovels'), hoursLeft);
+  const sandTotal = sandEarned + val('sand_owned');
+  const sandRareTotal = Math.floor(sandTotal / 5) + val('sand_rare_owned');
+  const sandEpicTotal = Math.floor(sandRareTotal / 5) + val('sand_epic_owned');
+  $('sand_total').textContent = Math.floor(sandTotal).toLocaleString();
+  $('sand_rare_total').textContent = sandRareTotal.toLocaleString();
+  $('sand_epic_total').textContent = sandEpicTotal.toLocaleString();
+
+  // PET FOOD
+  const pfTotal = val('pf_current') + (val('pf_cart') * hoursLeft);
+  $('pf_total').textContent = Math.floor(pfTotal).toLocaleString();
+}
+
+function calculate() {
+  const targetStars = val('targetStars');
+  const freePts = 1000;
+  const scoreNeeded = Math.max(0, targetStars * 100 - freePts);
+
+  // Season hours
+  const seasonDays = val('seasonDays');
+  const seasonHours = val('seasonHours');
+  const totalHours = seasonDays * 24 + seasonHours;
+  $('totalHoursDisplay').textContent = `Total hours: ${totalHours.toLocaleString()}`;
+
+  // CHARACTER
+  const charStart = val('charStart');
+  const charCurrent = val('charCurrent');
+  const charPts = Math.max(0, charCurrent - charStart) * CHAR_PPL;
+  $('charPtsDisplay').textContent = charPts.toLocaleString() + ' pts';
+
+  // Projected character level
+  const expPerHr = val('charExpHr');
+  const currentExp = val('charCurrentExp');
+  const tokens = val('charTokens');
+  const dailyFreeHrs = 1 * 2; // 1 per day × 2hrs, over season days
+  const freeAccelHrs = seasonDays * dailyFreeHrs;
+  const tokenHrs = tokens * 2;
+  const effectiveExtraHrs = freeAccelHrs + tokenHrs;
+  const projectedLevel = calcProjectedLevel(charCurrent, currentExp, expPerHr, totalHours + effectiveExtraHrs);
+  $('charProjected').value = projectedLevel;
+
+  // FANTOMONS
+  const fantoStart = val('fantoStart');
+  const fantoLevels = ['fanto1','fanto2','fanto3','fanto4'].map(id=>val(id));
+  const fantoPts = fantoLevels.reduce((s,lv)=>s+Math.max(0,lv-fantoStart)*FANTO_PPL,0);
+  $('fantoPtsDisplay').textContent = fantoPts.toLocaleString() + ' pts';
+
+  // RELICS
+  let relicPts = 0;
+  AFFINITIES.forEach(el=>{
+    [1,2,3,4].forEach(r=>{
+      const start=val(`relic_${el}_start_${r}`);
+      const cur=val(`relic_${el}_cur_${r}`);
+      const pts=Math.max(0,cur-start)*RELIC_PPL;
+      relicPts+=pts;
+      const el2=$(`relic_${el}_pts_${r}`);
+      if(el2) el2.textContent=pts.toLocaleString();
+    });
+  });
+  $('relicPtsDisplay').textContent = relicPts.toLocaleString() + ' pts';
+
+  // SKILLS
+  const skillStart = val('skillStart');
+  const skillLevels = SKILL_IDS.map(id=>val(id));
+  const skillPts = skillLevels.reduce((s,lv)=>s+Math.max(0,lv-skillStart)*SKILL_PPL,0);
+  $('skillPtsDisplay').textContent = skillPts.toLocaleString() + ' pts';
+
+  // GEAR
+  const gearStart = val('gearStart');
+  const gearLevels = GEAR_IDS.map(id=>val(id));
+  const gearPts = gearLevels.reduce((s,lv)=>s+Math.max(0,lv-gearStart)*GEAR_PPL,0);
+  $('gearPtsDisplay').textContent = gearPts.toLocaleString() + ' pts';
+
+  // TOTALS
+  const totalCurrentPts = charPts + fantoPts + relicPts + skillPts + gearPts;
+  const currentStars = Math.floor((totalCurrentPts + freePts) / 100);
+  const stillNeeded = Math.max(0, scoreNeeded - totalCurrentPts);
+  const progressPct = scoreNeeded > 0 ? Math.min(100, Math.round((totalCurrentPts/scoreNeeded)*100)) : 0;
+
+  // Update header
+  $('scoreNeededDisplay').textContent = `Points required: ${scoreNeeded.toLocaleString()}`;
+  $('stillNeededDisplay').textContent = `Points still needed: ${stillNeeded.toLocaleString()}`;
+  $('stillNeededDisplay').style.color = stillNeeded===0 ? 'var(--green)' : 'var(--orange)';
+  $('progRatingDisplay').textContent = totalCurrentPts.toLocaleString();
+  $('progressBar').style.width = progressPct+'%';
+  $('progressPctDisplay').textContent = progressPct+'%';
+
+  // Economy
+  calculateEconomy();
+
+  // RESULTS
+  const alreadyDone = currentStars >= targetStars;
+  const statusClass = alreadyDone ? 'on-track' : stillNeeded < 1000 ? 'warning' : 'danger';
+  const statusMsg = alreadyDone
+    ? `✦ You have reached your Primostar Target!`
+    : `⚔ You have not reached your Primostar Target — ${stillNeeded.toLocaleString()} points still needed`;
+
+  const avgSkillLv = skillLevels.length ? (skillLevels.reduce((a,b)=>a+b,0)/skillLevels.length).toFixed(1) : 0;
+  const fantoAvg = fantoLevels.length ? (fantoLevels.reduce((a,b)=>a+b,0)/fantoLevels.length).toFixed(0) : 0;
+
+  $('resultsContent').innerHTML = `
+    <div class="status-banner ${statusClass}">${statusMsg}</div>
+    <div class="results-grid">
+      <div class="stat-box highlight"><div class="stat-value">${currentStars}</div><div class="stat-label">Current Stars</div></div>
+      <div class="stat-box"><div class="stat-value blue">${totalCurrentPts.toLocaleString()}</div><div class="stat-label">Current Score</div></div>
+      <div class="stat-box"><div class="stat-value">${scoreNeeded.toLocaleString()}</div><div class="stat-label">Score Required</div></div>
+      <div class="stat-box ${stillNeeded===0?'good':''}"><div class="stat-value ${stillNeeded===0?'green':'red'}">${stillNeeded.toLocaleString()}</div><div class="stat-label">Points Still Needed</div></div>
+    </div>
+    <div class="card-title" style="font-size:10px;margin-bottom:10px;">Score Breakdown</div>
+    <table class="breakdown-table">
+      <tr><td>Character (Lv${charCurrent}${projectedLevel>charCurrent?' → Projected Lv'+projectedLevel:''})</td><td>${CHAR_PPL} pts/lv</td><td>${charPts.toLocaleString()}</td></tr>
+      <tr><td>Skills (avg Lv${avgSkillLv})</td><td>${SKILL_PPL} pts/lv</td><td>${skillPts.toLocaleString()}</td></tr>
+      <tr><td>Fantomons (avg Lv${fantoAvg})</td><td>${FANTO_PPL} pts/lv</td><td>${fantoPts.toLocaleString()}</td></tr>
+      <tr><td>Relics (all 20)</td><td>${RELIC_PPL} pts/lv</td><td>${relicPts.toLocaleString()}</td></tr>
+      <tr><td>Gear (current)</td><td>${GEAR_PPL} pts/lv</td><td>${gearPts.toLocaleString()}</td></tr>
+      <tr class="total"><td>Current Total</td><td></td><td>${totalCurrentPts.toLocaleString()}</td></tr>
+    </table>
+  `;
+
+  // SUGGESTIONS
+  buildSuggestions(stillNeeded, charCurrent, projectedLevel, skillLevels, skillStart, gearLevels, gearStart, charStart, charPts, fantoPts, relicPts, skillPts, gearPts, scoreNeeded, freePts);
+}
+
+function buildSuggestions(stillNeeded, charCurrent, projectedLevel, skillLevels, skillStart, gearLevels, gearStart, charStart, charPts, fantoPts, relicPts, skillPts, gearPts, scoreNeeded, freePts) {
+  if (stillNeeded <= 0) {
+    $('suggestionsContent').innerHTML = `<p style="color:var(--green);text-align:center;padding:16px;">✦ Target already reached! No additional gear leveling needed.</p>`;
+    return;
+  }
+
+  // Gear only suggestion based on remaining points
+  const gearLevelsNeeded = Math.ceil(stillNeeded / GEAR_PPL);
+  const gearTargets = distributeGearLevels([...gearLevels], gearLevelsNeeded);
+  const totalUpgrades = gearTargets.reduce((s,t,i) => s + Math.max(0, t - gearLevels[i]), 0);
+
+  const html = `
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;">
+      Based on your current progression, here are the suggested gear levels to reach your Primostar target.
+      Updates automatically as you adjust your other levels.
+    </div>
+    <div class="suggestion-box">
+      <div class="suggestion-title">🛡️ Suggested Gear Levels</div>
+      ${GEAR_NAMES.map((name,i) => {
+        const diff = gearTargets[i] - gearLevels[i];
+        return `<div class="suggestion-row">
+          <span>${name}</span>
+          <span class="${diff > 0 ? 'up' : 'same'}">${gearLevels[i]} → ${gearTargets[i]}${diff > 0 ? ' (+'+diff+')' : ' ✓'}</span>
+        </div>`;
+      }).join('')}
+      <div class="suggestion-row" style="margin-top:6px;border-top:1px solid var(--border);padding-top:6px;">
+        <span>Total gear upgrades needed</span>
+        <span class="up">${totalUpgrades} upgrade${totalUpgrades !== 1 ? 's' : ''}</span>
+      </div>
+    </div>
+  `;
+  $('suggestionsContent').innerHTML = html;
+}
+
+function distributeGearLevels(levels, totalLevelsToAdd) {
+  let toAdd = totalLevelsToAdd;
+  while (toAdd > 0) {
+    let minIdx = 0;
+    for (let i=1;i<levels.length;i++) if(levels[i]<levels[minIdx]) minIdx=i;
+    levels[minIdx]++;
+    toAdd--;
+  }
+  return levels;
+}
+
+// Auto-select value on focus for easy overwrite
+document.querySelectorAll('input[type="number"]').forEach(el => {
+  el.addEventListener('focus', function() { this.select(); });
+});
+
+buildRelicTabs();
+calculate();
+</script>
+</body>
+</html>
